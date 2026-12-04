@@ -669,7 +669,7 @@ function polygonStyleFunctionUTLA(feature, resolution) {
     styles.push(new Style({
       geometry: getInsetUTLABoundary(feature, resolution),
       text: new Text({
-        text: feature.get('UTLA22NM'),
+        text: feature.get('CTYUA25NM'),
         font: 'bold 12px ui-rounded',
         placement: 'line',
         maxAngle: Math.PI / 3,
@@ -1135,7 +1135,7 @@ const map = new Map({
       title: 'Overlays',
       layers: [
         new LayerGroup({
-          title: `${legendBox(colorUTLA)} Upper Tier Local Authorities`,
+          title: `${legendBox(colorUTLA)} Counties and Unitary Authorities`,
           shortTitle: 'UTLA',
           combine: true,
           visible: false,
@@ -1143,18 +1143,18 @@ const map = new Map({
           layers: [
             new VectorLayer({
               minZoom: 4,
-              popupField: 'UTLA22NM',
+              popupField: 'CTYUA25NM',
               style: polygonStyleFunctionUTLA,
               source: new VectorSource({
-                attributions: 'Boundaries:&nbsp;Office&nbsp;for&nbsp;National&nbsp;Statistics&nbsp;(2022).',
+                attributions: 'Boundaries:&nbsp;Office&nbsp;for&nbsp;National&nbsp;Statistics&nbsp;(2025).',
                 format: new EsriJSON(),
                 projection: projection27700,
-                loader: cachedFeaturesLoader('UTLA'),
+                loader: cachedFeaturesLoader('CTYUA25BGC'),
                 strategy: cacheGridStrategy,
-                url: (extent) => 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Upper_Tier_Local_Authorities_December_2022_Boundaries_UK_BFC/FeatureServer/0/query?'
+                url: (extent) => 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Counties_and_Unitary_Authorities_December_2025_Boundaries_UK_BGC/FeatureServer/0/query?'
                   + 'f=json&returnGeometry=true&spatialRel=esriSpatialRelIntersects&geometry='
                   + `{"xmin":${extent[0]},"xmax":${extent[2]},"ymin":${extent[1]},"ymax":${extent[3]},"spatialReference":{"wkid":27700}}&`
-                  + 'geometryType=esriGeometryEnvelope&inSR=27700&outFields=FID,UTLA22CD,UTLA22NM,UTLA22NMW&outSR=27700',
+                  + 'geometryType=esriGeometryEnvelope&inSR=27700&outFields=FID,CTYUA25CD,CTYUA25NM,CTYUA25NMW&outSR=27700',
               }),
             }),
           ],
