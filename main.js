@@ -70,6 +70,7 @@ import LLOTA from './data/LLOTA.json?url';
 import TOTA from './data/TOTA.json?url';
 import PARC from './data/PARC.json?url';
 import FIFE_COAST_PATH from './data/fife_coast_path.json?url';
+import MONARCHS_WAY from './data/monarchs_way.json?url';
 
 import NATIONAL_FOREST from './data/national_forest.json?url';
 
@@ -1233,6 +1234,15 @@ const map = new Map({
                 projection: projection27700,
                 format: GeoJSON27700,
                 url: FIFE_COAST_PATH,
+              }),
+            }),
+            new VectorLayer({
+              minZoom: 6,
+              style: (f, r) => lineStyleFunctionNT(f, r, 'Monarch\'s Way'),
+              source: new VectorSource({
+                projection: projection27700,
+                format: GeoJSON27700,
+                url: MONARCHS_WAY,
               }),
             }),
           ],
