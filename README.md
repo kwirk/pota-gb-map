@@ -15,6 +15,7 @@ planning activities and identifying the correct boundaries.
 
 It also includes an overlay for OSGB, Irish and Channel Islands MGRS squares
 for [Work All Britain (WAB) Squares Award](https://wab.intermip.net/WAB%20Squares%20Award.php).
+An optional overlay shows Upper Tier Local Authority boundaries.
 
 The map must be zoomed into a minimum level for data to appear. Also, by default, larger layers such as AONB and SSSI are disabled due to their larger size impacting performance and cluttering the display, but can be toggled on by the layer controls (top right).
 
@@ -28,6 +29,7 @@ This map brings together work from many others, which I thank for their support 
 Thanks to [Natural England](https://www.gov.uk/government/organisations/natural-england),
 [NatureScot](https://www.nature.scot/),
 [Natural Resources Wales](https://naturalresources.wales/),
+[Office for National Statistics](https://www.ons.gov.uk/),
 [Forestry Commission](https://www.gov.uk/government/organisations/forestry-commission),
 [National Trust](https://www.nationaltrust.org.uk/),
 [UK Centre for Ecology & Hydrology](https://uklakes.ceh.ac.uk/),

@@ -35,6 +35,7 @@ import {
   Text,
 } from 'ol/style';
 import Polygon, {circular} from 'ol/geom/Polygon';
+import LineString from 'ol/geom/LineString';
 import Point from 'ol/geom/Point';
 import {
   Attribution,
@@ -591,6 +592,97 @@ function polygonStyleFunctionCROW(feature, resolution) {
   return polygonStyleFunction(feature, resolution, null, colorCROW, false, false);
 }
 
+const colorUTLA = 'rgba(55, 71, 79, 1)';
+const styleUTLABoundary = new Style({
+  fill: new Fill({color: 'rgba(0, 0, 0, 0)'}),
+  stroke: new Stroke({
+    color: colorOpacity(colorUTLA, 0.8),
+    width: 1.5,
+    lineDash: [8, 5],
+  }),
+});
+
+function getInsetUTLABoundary(feature, resolution) {
+  const geometry = feature.getGeometry();
+  const polygons = geometry.getType() === 'Polygon'
+    ? [geometry]
+    : geometry.getPolygons();
+  let outerRing;
+  let longestPerimeter = 0;
+
+  polygons.forEach((polygon) => {
+    const ring = polygon.getLinearRing(0).getCoordinates();
+    let perimeter = 0;
+    for (let i = 1; i < ring.length; i += 1) {
+      perimeter += Math.hypot(ring[i][0] - ring[i - 1][0], ring[i][1] - ring[i - 1][1]);
+    }
+    if (perimeter > longestPerimeter) {
+      longestPerimeter = perimeter;
+      outerRing = ring;
+    }
+  });
+
+  if (!outerRing || outerRing.length < 4) {
+    return new LineString(outerRing || []);
+  }
+
+  const points = outerRing.slice(0, -1);
+  const area = points.reduce((sum, point, index) => {
+    const next = points[(index + 1) % points.length];
+    return sum + (point[0] * next[1]) - (next[0] * point[1]);
+  }, 0) / 2;
+  const inward = area >= 0 ? 1 : -1;
+  const offset = resolution * 8;
+  const insetPoints = points.map((point, index) => {
+    const previous = points[(index + points.length - 1) % points.length];
+    const next = points[(index + 1) % points.length];
+    const previousLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+    const nextLength = Math.hypot(next[0] - point[0], next[1] - point[1]);
+    if (!previousLength || !nextLength) return point;
+
+    const previousNormal = [
+      inward * -(point[1] - previous[1]) / previousLength,
+      inward * (point[0] - previous[0]) / previousLength,
+    ];
+    const nextNormal = [
+      inward * -(next[1] - point[1]) / nextLength,
+      inward * (next[0] - point[0]) / nextLength,
+    ];
+    const normalX = previousNormal[0] + nextNormal[0];
+    const normalY = previousNormal[1] + nextNormal[1];
+    const normalLength = Math.hypot(normalX, normalY);
+    if (!normalLength) return point;
+
+    const unitX = normalX / normalLength;
+    const unitY = normalY / normalLength;
+    const projection = (unitX * nextNormal[0]) + (unitY * nextNormal[1]);
+    const miterLength = Math.min(offset / Math.max(projection, 0.25), offset * 4);
+    return [point[0] + (unitX * miterLength), point[1] + (unitY * miterLength)];
+  });
+
+  return new LineString([...insetPoints, insetPoints[0]]);
+}
+
+function polygonStyleFunctionUTLA(feature, resolution) {
+  const styles = [styleUTLABoundary];
+  if (resolution < 85) {
+    styles.push(new Style({
+      geometry: getInsetUTLABoundary(feature, resolution),
+      text: new Text({
+        text: feature.get('UTLA22NM'),
+        font: 'bold 12px ui-rounded',
+        placement: 'line',
+        maxAngle: Math.PI / 4,
+        overflow: true,
+        fill: new Fill({color: colorUTLA}),
+        stroke: new Stroke({color: 'rgba(255, 255, 255, 0.9)', width: 3}),
+        scale: mapOptions.textSize,
+      }),
+    }));
+  }
+  return styles;
+}
+
 const colorLAKE = 'rgba(238, 0, 255, 1)';
 function polygonStyleFunctionLAKE(feature, resolution) {
   let text = feature.get('NAME')
@@ -1042,6 +1134,31 @@ const map = new Map({
     new LayerGroup({
       title: 'Overlays',
       layers: [
+        new LayerGroup({
+          title: `${legendBox(colorUTLA)} Upper Tier Local Authorities`,
+          shortTitle: 'UTLA',
+          combine: true,
+          visible: false,
+          minZoom: 4,
+          layers: [
+            new VectorLayer({
+              minZoom: 4,
+              popupField: 'UTLA22NM',
+              style: polygonStyleFunctionUTLA,
+              source: new VectorSource({
+                attributions: 'Boundaries:&nbsp;Office&nbsp;for&nbsp;National&nbsp;Statistics&nbsp;(2022).',
+                format: new EsriJSON(),
+                projection: projection27700,
+                loader: cachedFeaturesLoader('UTLA'),
+                strategy: cacheGridStrategy,
+                url: (extent) => 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Upper_Tier_Local_Authorities_December_2022_Boundaries_UK_BFC/FeatureServer/0/query?'
+                  + 'f=json&returnGeometry=true&spatialRel=esriSpatialRelIntersects&geometry='
+                  + `{"xmin":${extent[0]},"xmax":${extent[2]},"ymin":${extent[1]},"ymax":${extent[3]},"spatialReference":{"wkid":27700}}&`
+                  + 'geometryType=esriGeometryEnvelope&inSR=27700&outFields=FID,UTLA22CD,UTLA22NM,UTLA22NMW&outSR=27700',
+              }),
+            }),
+          ],
+        }),
         new LayerGroup({
           title: 'CI MGRS Grid (CI WAB Squares)',
           shortTitle: 'CIG',
@@ -2175,6 +2292,17 @@ map.on('singleclick', (event) => {
   map.forEachFeatureAtPixel(
     event.pixel,
     (feature, layer) => {
+      const popupField = layer.get('popupField');
+      if (popupField) {
+        const name = feature.get(popupField);
+        if (name) {
+          const listItem = document.createElement('li');
+          listItem.textContent = name;
+          content.appendChild(listItem);
+        }
+        return;
+      }
+
       const ref = feature.get('reference');
       if (!refs.has(ref)) {
         refs.add(ref);
@@ -2196,7 +2324,7 @@ map.on('singleclick', (event) => {
       }
     },
     {
-      layerFilter: (layer) => layer.get('refUrl'),
+      layerFilter: (layer) => layer.get('refUrl') || layer.get('popupField'),
       hitTolerance: 2,
     },
   );
