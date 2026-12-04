@@ -683,6 +683,28 @@ function polygonStyleFunctionUTLA(feature, resolution) {
   return styles;
 }
 
+const ctyuaGeneralisedResolution = 21.3633;
+const ctyuaDetailResolution = 1.3352;
+
+function createCTYUALayer(variant, cache, layerOptions) {
+  return new VectorLayer({
+    ...layerOptions,
+    popupField: 'CTYUA25NM',
+    style: polygonStyleFunctionUTLA,
+    source: new VectorSource({
+      attributions: 'Boundaries:&nbsp;Office&nbsp;for&nbsp;National&nbsp;Statistics&nbsp;(2025).',
+      format: new EsriJSON(),
+      projection: projection27700,
+      loader: cachedFeaturesLoader(cache),
+      strategy: cacheGridStrategy,
+      url: (extent) => `https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Counties_and_Unitary_Authorities_December_2025_Boundaries_UK_${variant}/FeatureServer/0/query?`
+        + 'f=json&returnGeometry=true&spatialRel=esriSpatialRelIntersects&geometry='
+        + `{"xmin":${extent[0]},"xmax":${extent[2]},"ymin":${extent[1]},"ymax":${extent[3]},"spatialReference":{"wkid":27700}}&`
+        + 'geometryType=esriGeometryEnvelope&inSR=27700&outFields=FID,CTYUA25CD,CTYUA25NM,CTYUA25NMW&outSR=27700',
+    }),
+  });
+}
+
 const colorLAKE = 'rgba(238, 0, 255, 1)';
 function polygonStyleFunctionLAKE(feature, resolution) {
   let text = feature.get('NAME')
@@ -1141,21 +1163,18 @@ const map = new Map({
           visible: false,
           minZoom: 4,
           layers: [
-            new VectorLayer({
+            createCTYUALayer('BSC', 'CTYUA25BSC', {
               minZoom: 4,
-              popupField: 'CTYUA25NM',
-              style: polygonStyleFunctionUTLA,
-              source: new VectorSource({
-                attributions: 'Boundaries:&nbsp;Office&nbsp;for&nbsp;National&nbsp;Statistics&nbsp;(2025).',
-                format: new EsriJSON(),
-                projection: projection27700,
-                loader: cachedFeaturesLoader('CTYUA25BGC'),
-                strategy: cacheGridStrategy,
-                url: (extent) => 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Counties_and_Unitary_Authorities_December_2025_Boundaries_UK_BGC/FeatureServer/0/query?'
-                  + 'f=json&returnGeometry=true&spatialRel=esriSpatialRelIntersects&geometry='
-                  + `{"xmin":${extent[0]},"xmax":${extent[2]},"ymin":${extent[1]},"ymax":${extent[3]},"spatialReference":{"wkid":27700}}&`
-                  + 'geometryType=esriGeometryEnvelope&inSR=27700&outFields=FID,CTYUA25CD,CTYUA25NM,CTYUA25NMW&outSR=27700',
-              }),
+              minResolution: ctyuaGeneralisedResolution,
+            }),
+            createCTYUALayer('BGC', 'CTYUA25BGC', {
+              minZoom: 4,
+              minResolution: ctyuaDetailResolution,
+              maxResolution: ctyuaGeneralisedResolution,
+            }),
+            createCTYUALayer('BFC', 'CTYUA25BFC', {
+              minZoom: 4,
+              maxResolution: ctyuaDetailResolution,
             }),
           ],
         }),
