@@ -660,7 +660,7 @@ function getInsetUTLABoundary(feature, resolution) {
     return [point[0] + (unitX * miterLength), point[1] + (unitY * miterLength)];
   });
 
-  return new LineString([...insetPoints, insetPoints[0]]);
+  return new LineString([...insetPoints, insetPoints[0]]).simplify(resolution * 2);
 }
 
 function polygonStyleFunctionUTLA(feature, resolution) {
@@ -672,8 +672,8 @@ function polygonStyleFunctionUTLA(feature, resolution) {
         text: feature.get('UTLA22NM'),
         font: 'bold 12px ui-rounded',
         placement: 'line',
-        maxAngle: Math.PI / 4,
-        overflow: true,
+        maxAngle: Math.PI / 3,
+        overflow: false,
         fill: new Fill({color: colorUTLA}),
         stroke: new Stroke({color: 'rgba(255, 255, 255, 0.9)', width: 3}),
         scale: mapOptions.textSize,
