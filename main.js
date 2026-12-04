@@ -2150,6 +2150,12 @@ if (mapOptions.activeLayers.getArray().length) {
 map.addInteraction(link);
 
 // Close attribution on map move; open when layers change.
+const supportLink = document.getElementById('support-link');
+if (!supportLink) {
+  throw new Error('Buy Me a Coffee link element is missing');
+}
+map.addControl(new Control({element: supportLink}));
+
 const attribution = new Attribution({collapsible: true, collapsed: false});
 map.addControl(attribution);
 map.once('movestart', () => { // initial centre map call
@@ -2334,12 +2340,6 @@ map.addControl(
     element: textDecrease,
   }),
 );
-
-const supportLink = document.getElementById('support-link');
-if (!supportLink) {
-  throw new Error('Buy Me a Coffee link element is missing');
-}
-map.addControl(new Control({element: supportLink}));
 
 const layerSwitcher = new LayerSwitcher({
   reverse: true,
