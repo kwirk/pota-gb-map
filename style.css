@@ -11,6 +11,27 @@ html, body {
   width: 100%;
 }
 
+.support-link {
+  position: absolute;
+  bottom: 2.5rem;
+  right: .5rem;
+  display: block;
+  padding: .2rem;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 75%);
+  line-height: 0;
+}
+
+.support-link:hover,
+.support-link:focus-visible {
+  background: #fff;
+}
+
+.support-link:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
 .locate {
   top: 6em;
   left: .5em;

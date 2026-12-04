@@ -2335,6 +2335,12 @@ map.addControl(
   }),
 );
 
+const supportLink = document.getElementById('support-link');
+if (!supportLink) {
+  throw new Error('Buy Me a Coffee link element is missing');
+}
+map.addControl(new Control({element: supportLink}));
+
 const layerSwitcher = new LayerSwitcher({
   reverse: true,
   groupSelectStyle: 'none',
