@@ -1714,7 +1714,6 @@ const map = new Map({
         new VectorLayer({
           title: `${legendDot('rgba(186, 82, 255, 1)')} Islands on the Air`,
           shortTitle: 'IOTA',
-          refUrl: 'https://www.iota-world.org/iotamaps/index_tools.php?what=getgrpislands&grp=',
           minZoom: 6,
           visible: false,
           style: (feature, resolution) => pointStyleFunction(feature, resolution, 'rgba(186, 82, 255, 1)'),
