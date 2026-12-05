@@ -37,6 +37,13 @@ export default {
             },
           },
           {
+            urlPattern: /^https:\/\/cqhota\.app\/api\/v1\/references(?:\?.*)?$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'hota',
+            },
+          },
+          {
             urlPattern: /^https:\/\/api-db2.sota.org.uk\/api\//i,
             handler: 'StaleWhileRevalidate',
             options: {
