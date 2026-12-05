@@ -1,6 +1,7 @@
 {
   "name": "pota-gb-map",
   "license": "BSD-2-Clause",
+  "type": "module",
   "scripts": {
     "start": "vite",
     "build": "vite build",

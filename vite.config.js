@@ -2,6 +2,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default {
   base: '/pota-gb-map/',
+  build: {
+    chunkSizeWarningLimit: 1000,
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
