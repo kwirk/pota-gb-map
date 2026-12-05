@@ -1,0 +1,75 @@
+#!/usr/bin/env python
+"""Fetch UK Islands on the Air references and convert them to GeoJSON."""
+import json
+import sys
+
+import requests
+from pyproj import Transformer
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+API_URL = "https://www.iota-world.org/iotamaps/index_tools.php"
+DXCC_CODES = (223, 279, 294, 265, 114, 122, 106)
+SESSION = requests.Session()
+SESSION.mount(
+    "https://",
+    HTTPAdapter(max_retries=Retry(
+        total=3,
+        backoff_factor=1,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )),
+)
+
+
+def fetch(params):
+    response = SESSION.get(
+        API_URL,
+        params=params,
+        headers={"User-Agent": "pota-gb-map/1.0 (+https://github.com/kwirk/pota-gb-map)"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    transformer = Transformer.from_crs(4326, 27700, always_xy=True)
+
+    groups = {}
+    for code in DXCC_CODES:
+        for group in fetch({"what": "getdxccentitygrps", "ccode": code}):
+            groups.setdefault(group["grpRef"], group)
+
+    features = []
+    for group_ref in sorted(groups):
+        response = fetch({
+            "what": "getgrpislands",
+            "grp": group_ref,
+            "usrloc": "",
+            "isadm": 0,
+        })
+        for island in response["islands"]:
+            if int(island["isExcluded"]) != 0:
+                continue
+            longitude = float(island["longitude"])
+            latitude = float(island["latitude"])
+            easting, northing = transformer.transform(longitude, latitude)
+            features.append({
+                "type": "Feature",
+                "id": island["islandID"],
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [round(easting), round(northing)],
+                },
+                "properties": {
+                    "reference": group_ref,
+                    "name": island["islandName"],
+                },
+            })
+
+    json.dump(
+        {"type": "FeatureCollection", "features": features},
+        sys.stdout,
+        separators=(",", ":"),
+    )

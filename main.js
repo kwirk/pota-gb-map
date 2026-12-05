@@ -67,6 +67,7 @@ import TRIGPOINTS from './data/trigpoints.json?url';
 import OSNI_TRIGPOINTS from './data/osni_trigpoints.json?url';
 import MOTA from './data/MOTA.json?url';
 import WOTA from './data/WOTA.json?url';
+import IOTA from './data/IOTA.json?url';
 import LLOTA from './data/LLOTA.json?url';
 import TOTA from './data/TOTA.json?url';
 import PARC from './data/PARC.json?url';
@@ -1709,6 +1710,19 @@ const map = new Map({
               }),
             }),
           ],
+        }),
+        new VectorLayer({
+          title: `${legendDot('rgba(186, 82, 255, 1)')} Islands on the Air`,
+          shortTitle: 'IOTA',
+          refUrl: 'https://www.iota-world.org/iotamaps/index_tools.php?what=getgrpislands&grp=',
+          minZoom: 6,
+          visible: false,
+          style: (feature, resolution) => pointStyleFunction(feature, resolution, 'rgba(186, 82, 255, 1)'),
+          source: new VectorSource({
+            attributions: 'IOTA&nbsp;references:&nbsp;<a href="https://www.iota-world.org/" target="_blank">Islands&nbsp;on&nbsp;the&nbsp;Air</a>.',
+            format: GeoJSON27700,
+            url: IOTA,
+          }),
         }),
         new LayerGroup({
           title: `${legendDot('rgba(216, 27, 96, 0.5)')} History On The Air`,

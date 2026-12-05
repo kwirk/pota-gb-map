@@ -54,6 +54,8 @@ jobs:
           python llota2geojson references > data/LLOTA.json
       - name: Fetch WOTA GeoJSON
         run: curl -JL -o data/WOTA.json https://www.wota.org.uk/mapping/data/summits.json
+      - name: Generate IOTA GeoJSON
+        run: python iota2geojson > data/IOTA.json
       - name: Generate TOTA GeoJSON
         run: |
           curl -o TOTA.csv -L "https://wwtota.com/servis/generate_csv.php?ref=GBR&filter=all"

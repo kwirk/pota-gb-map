@@ -5,6 +5,7 @@
 This provides a simple map with many GB/NI land designations (e.g. SSSI, National Nature Reserves)
 with [Parks on the Air® (POTA)](https://parksontheair.com/),
 [History On The Air (HOTA)](https://cqhota.app/),
+[Islands on the Air (IOTA)](https://www.iota-world.org/),
 [World Wide Flora and Fauna (WWFF)](https://wwff.co/),
 [Summits on the Air (SOTA)](https://www.sota.org.uk/),
 [HuMPs Excluding Marilyns Award (HEMA)](http://hema.org.uk/),
