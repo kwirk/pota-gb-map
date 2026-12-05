@@ -926,6 +926,72 @@ function otaGridStrategy(extent) {
   return extents;
 }
 
+function hotaSource(radius = 0) {
+  return new VectorSource({
+    attributions: 'HOTA&nbsp;references:&nbsp;<a href="https://cqhota.app/" target="_blank">CQHOTA</a>.',
+    projection: projection27700,
+    strategy: otaGridStrategy,
+    loader: function loader(extent, resolution, projection, success, failure) {
+      const vectorSource = this;
+      const newExtent = transformExtent(extent, projection27700, 'EPSG:4326');
+      const [west, south, east, north] = [
+        Math.round(newExtent[0]),
+        Math.round(newExtent[1] * 2) / 2,
+        Math.round(newExtent[2]),
+        Math.round(newExtent[3] * 2) / 2,
+      ];
+      const url = `https://cqhota.app/api/v1/references?bbox=${west},${south},${east},${north}`;
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url);
+      xhr.responseType = 'json';
+      function onError() {
+        vectorSource.removeLoadedExtent(extent);
+        failure();
+      }
+      xhr.onerror = onError;
+      xhr.onload = () => {
+        if (xhr.status === 200 && Array.isArray(xhr.response)) {
+          const features = xhr.response
+            .filter((item) => (
+              typeof item.code === 'string'
+              && Number.isFinite(item.lat)
+              && Number.isFinite(item.lon)
+              && vectorSource.getFeatureById(item.code) === null
+            ))
+            .map((item) => {
+              const center = fromLonLat([item.lon, item.lat], projection27700);
+              let geometry = new Point(center);
+              if (radius > 0) {
+                const coordinates = [];
+                const nSteps = 128;
+                for (let i = 0; i <= nSteps; i += 1) {
+                  const angle = (2 * Math.PI * (i / nSteps)) % (2 * Math.PI);
+                  coordinates.push([
+                    center[0] + Math.cos(-angle) * radius,
+                    center[1] + Math.sin(-angle) * radius,
+                  ]);
+                }
+                geometry = new Polygon([coordinates]);
+              }
+              const feature = new Feature({
+                geometry,
+                reference: item.code,
+                name: item.name_en || item.name_ro || item.code,
+              });
+              feature.setId(item.code);
+              return feature;
+            });
+          vectorSource.addFeatures(features);
+          success(features);
+        } else {
+          onError();
+        }
+      };
+      xhr.send();
+    },
+  });
+}
+
 function gridLoader(source, prefixFunc, extent, projection, success, level) {
   const features = [];
   const newExtent = transformExtent(extent, projection27700, projection);
@@ -1641,6 +1707,41 @@ const map = new Map({
                 format: GeoJSON27700,
                 url: OSNI_TRIGPOINTS,
               }),
+            }),
+          ],
+        }),
+        new LayerGroup({
+          title: `${legendDot('rgba(255, 107, 53, 0.5)')} History On The Air`,
+          shortTitle: 'HOTA',
+          minZoom: 6,
+          combine: true,
+          layers: [
+            new VectorLayer({
+              refUrl: 'https://cqhota.app/references/',
+              maxZoom: 11,
+              updateWhileInteracting: true,
+              updateWhileAnimating: true,
+              style: (feature, resolution) => pointStyleFunction(
+                feature,
+                resolution,
+                'rgba(255, 107, 53, 1)',
+                500 / resolution,
+              ),
+              source: hotaSource(),
+            }),
+            new VectorLayer({
+              refUrl: 'https://cqhota.app/references/',
+              minZoom: 11,
+              updateWhileInteracting: true,
+              updateWhileAnimating: true,
+              style: (feature, resolution) => polygonStyleFunction(
+                feature,
+                resolution,
+                `${feature.get('reference')} ${feature.get('name')}`,
+                'rgba(255, 107, 53, 1)',
+                true,
+              ),
+              source: hotaSource(500),
             }),
           ],
         }),

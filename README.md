@@ -4,6 +4,7 @@
 
 This provides a simple map with many GB/NI land designations (e.g. SSSI, National Nature Reserves)
 with [Parks on the Air® (POTA)](https://parksontheair.com/),
+[History On The Air (HOTA)](https://cqhota.app/),
 [World Wide Flora and Fauna (WWFF)](https://wwff.co/),
 [Summits on the Air (SOTA)](https://www.sota.org.uk/),
 [HuMPs Excluding Marilyns Award (HEMA)](http://hema.org.uk/),
@@ -39,7 +40,7 @@ for providing similar data via files.
 
 Thanks to [Ordnance Survey](https://www.ordnancesurvey.co.uk/), [OpenStreetMap](https://www.openstreetmap.org/about), [OpenTopoMap](https://opentopomap.org/about), and [ESRI](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) for providing base mapping services.
 
-Thanks to POTA and SOTA programmes for providing APIs to directly access programme references.
+Thanks to POTA, HOTA, and SOTA programmes for providing APIs to directly access programme references.
 
 Thanks to help from Mario DL4MFM and [CQGMA](https://www.cqgma.org/) for helping providing access to WWFF references map data.
 
