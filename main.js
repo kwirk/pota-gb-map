@@ -1711,7 +1711,7 @@ const map = new Map({
           ],
         }),
         new LayerGroup({
-          title: `${legendDot('rgba(255, 107, 53, 0.5)')} History On The Air`,
+          title: `${legendDot('rgba(216, 27, 96, 0.5)')} History On The Air`,
           shortTitle: 'HOTA',
           minZoom: 6,
           combine: true,
@@ -1724,7 +1724,7 @@ const map = new Map({
               style: (feature, resolution) => pointStyleFunction(
                 feature,
                 resolution,
-                'rgba(255, 107, 53, 1)',
+                'rgba(216, 27, 96, 1)',
                 500 / resolution,
               ),
               source: hotaSource(),
@@ -1738,7 +1738,7 @@ const map = new Map({
                 feature,
                 resolution,
                 `${feature.get('reference')} ${feature.get('name')}`,
-                'rgba(255, 107, 53, 1)',
+                'rgba(216, 27, 96, 1)',
                 true,
               ),
               source: hotaSource(500),
